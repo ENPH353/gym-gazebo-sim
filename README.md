@@ -1,3 +1,8 @@
+<p align="right">
+<img width="100" height="80" alt="ENPH_Logo_Circle" src="https://github.com/user-attachments/assets/45078563-5f01-47a4-8987-1281cbcc5002" />
+<img width="63" height="80" alt="UBC_Logo" src="https://github.com/user-attachments/assets/468be300-6c70-406c-ad87-a1b241e6c3e3" />
+</p>
+
 # Gym-Gazebo-Sim
 
 Gym-Gazebo-Sim is a simple wrapper and Gazebo plugin that extends the Gymnasium 
