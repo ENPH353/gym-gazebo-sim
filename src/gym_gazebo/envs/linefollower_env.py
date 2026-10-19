@@ -87,7 +87,7 @@ class LineFollowerEnv(GazeboEnv):
         # # Pause the sim after the first observation comes in
         self._pause_sim(True)
         
-        state, _, _ = self.process_obs(self.latest_obs, self.observation_space)
+        state, _ = self.process_obs(self.latest_obs, self.observation_space)
         self.latest_state = state
 
         print("Done resetting")
@@ -113,9 +113,12 @@ class LineFollowerEnv(GazeboEnv):
         # print("Paused sim due to new observation! \n")
         self.new_obs_event = False
 
-        truncated = False
+        truncated = False # Used if we ran maximum number of steps.
 
-        state, reward, terminated = self.process_obs(self.latest_obs, self.observation_space)
+        state, terminated = self.process_obs(self.latest_obs, self.observation_space)
+        
+        reward = self.process_reward(action, terminated)
+
         self.latest_state = state
 
         return self.latest_state, reward, terminated, truncated, {}
@@ -163,7 +166,7 @@ class LineFollowerEnv(GazeboEnv):
 
         return x_centroid, y_centroid
 
-    def process_reward(self, action, truncated):
+    def process_reward(self, action, terminated):
         if action == 0: # Left
             reward = 4
         elif action == 1: # Forward
@@ -171,7 +174,7 @@ class LineFollowerEnv(GazeboEnv):
         elif action == 2: # Right
             reward = 4
         
-        if truncated:
+        if terminated:
             reward = -300
         
         return reward
@@ -186,17 +189,15 @@ class LineFollowerEnv(GazeboEnv):
         x_centroid, y_centroid = self.find_centroid(cv_image, height, width)
 
         if x_centroid == -1:
-            truncated = True
+            terminated = True
             state = -1
         else:
-            truncated = False
+            terminated = False
             idx = int((x_centroid * NUM_BINS) // width)
             idx = np.clip(idx, 0, NUM_BINS-1)
             state = idx
 
-        reward = self.process_reward(state, truncated)
-
-        return state, reward, truncated
+        return state, terminated
 
     # Shutting down ROS2
     def user_close(self):
