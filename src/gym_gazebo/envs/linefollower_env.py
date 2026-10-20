@@ -28,7 +28,6 @@ class LineFollowerEnv(GazeboEnv):
         # Initializing variables
         self.is_resetting = False
         self.latest_obs = None
-        self.latest_state = None
         self.new_obs_event = False
 
         # Setting the observation and action spaces
@@ -44,11 +43,11 @@ class LineFollowerEnv(GazeboEnv):
             RosTwist, velocity_topic, 10)
             
         self.sub_obs = self.ros_node.create_subscription(
-            RosImage, observation_topic, self.obs_feed_, 10)
+            RosImage, observation_topic, self.callback_obs_feed_, 10)
 
     ## OBSERVATION CALLBACK
 
-    def obs_feed_(self, msg: RosImage):
+    def callback_obs_feed_(self, msg: RosImage):
         # Takes in observation, returns a flag an observation is recieved
         if not self.is_resetting:
             self.latest_obs = msg
@@ -73,7 +72,7 @@ class LineFollowerEnv(GazeboEnv):
         # Unpause the sim
         self._pause_sim(False)
 
-        # Give a bit to settle
+        # Allow some time to settle
         time.sleep(0.1) # Wait 100 ms
         
         self.is_resetting = False
@@ -88,10 +87,9 @@ class LineFollowerEnv(GazeboEnv):
         self._pause_sim(True)
         
         state, _ = self.process_obs(self.latest_obs, self.observation_space)
-        self.latest_state = state
 
         print("Done resetting")
-        return self.latest_state, {}
+        return state, {}
     
     
     def step(self, action: int):
@@ -119,26 +117,9 @@ class LineFollowerEnv(GazeboEnv):
         
         reward = self.process_reward(action, terminated)
 
-        self.latest_state = state
-
-        return self.latest_state, reward, terminated, truncated, {}
+        return state, reward, terminated, truncated, {}
     
     ## HELPER FUNCTIONS
-
-    def process_action(self, action: int):
-        vel_cmd = RosTwist()
-
-        if action == 0: # Left
-            vel_cmd.linear.x = 1.0
-            vel_cmd.angular.z = 1.5
-        elif action == 1: # Forward
-            vel_cmd.linear.x = 1.0
-            vel_cmd.angular.z = 0.0
-        elif action == 2: # Right
-            vel_cmd.linear.x = 1.0
-            vel_cmd.angular.z = -1.5
-        
-        return vel_cmd
 
     def find_centroid(self, cv_image, height, width):
         lower_bound = np.array([99, 60, 60])
@@ -165,6 +146,21 @@ class LineFollowerEnv(GazeboEnv):
             y_centroid = float(Moment['m01']/Moment['m00']) + int(3*height/4)
 
         return x_centroid, y_centroid
+
+    def process_action(self, action: int):
+        vel_cmd = RosTwist()
+
+        if action == 0: # Left
+            vel_cmd.linear.x = 1.0
+            vel_cmd.angular.z = 1.5
+        elif action == 1: # Forward
+            vel_cmd.linear.x = 1.0
+            vel_cmd.angular.z = 0.0
+        elif action == 2: # Right
+            vel_cmd.linear.x = 1.0
+            vel_cmd.angular.z = -1.5
+        
+        return vel_cmd
 
     def process_reward(self, action, terminated):
         if action == 0: # Left

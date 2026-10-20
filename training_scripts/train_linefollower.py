@@ -13,6 +13,7 @@ def main():
     action_space = env.action_space
 
     epsilon = 0.8
+    epsilon_decay = 0.99
     alpha = 0.1
     gamma = 0.9
 
@@ -39,8 +40,8 @@ def main():
                 total_reward += reward
 
             env.reset()
-            epsilon = max(0.01, epsilon * 0.99)  # Decay epsilon
-            print(f"Episode {episode}: Total Reward: {total_reward}")
+            print(f"Episode {episode}: Epsilon: {epsilon} | Total Reward: {total_reward}")
+            epsilon = max(0.01, epsilon * epsilon_decay)  # Decay epsilon
             writer.add_scalar("Total Reward", total_reward, episode)
 
     except KeyboardInterrupt:
