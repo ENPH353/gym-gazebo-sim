@@ -14,10 +14,10 @@ def main():
 
     epsilon = 0.8
     epsilon_decay = 0.99
-    alpha = 0.1
-    gamma = 0.9
 
     q_table = np.zeros((observation_space.n, action_space.n))
+
+    highest_reward = 0
 
     try:
         state, _ = env.reset()
@@ -28,21 +28,26 @@ def main():
 
             while not done:
                 action = choose_action(state, q_table, epsilon, action_space)
+                
                 next_state, reward, terminated, truncated, _ = env.step(action)
+                
                 done = terminated or truncated
 
-                # Update Q-table using the Q-learning formula
-                current_value = q_table[state, action]
-                best_future_value = np.max(q_table[next_state])
-                q_table[state, action] = current_value + alpha * (reward + gamma * best_future_value - current_value)
+                q_table = learn(state, action, next_state, reward, q_table)
 
                 state = next_state
                 total_reward += reward
 
-            env.reset()
+            # Log data
             print(f"Episode {episode}: Epsilon: {epsilon} | Total Reward: {total_reward}")
-            epsilon = max(0.01, epsilon * epsilon_decay)  # Decay epsilon
             writer.add_scalar("Total Reward", total_reward, episode)
+
+            if total_reward > highest_reward:
+                highest_reward = total_reward
+                print("New highest reward: {total_reward}.")
+
+            env.reset()
+            epsilon = max(0.01, epsilon * epsilon_decay)  # Decay epsilon
 
     except KeyboardInterrupt:
         print("Training interrupted by user!")
@@ -52,7 +57,22 @@ def main():
         writer.flush()
         writer.close()
 
+
+def learn(state, action, next_state, reward, q_table):
+    alpha = 0.1
+    gamma = 0.9
+
+    # Update Q-table using the Q-learning formula
+    current_q = q_table[state, action]
+    best_future_q = np.max(q_table[next_state])
+    q_table[state, action] = (current_q + 
+                              alpha * (reward + gamma * best_future_q - current_q))
+
+    return q_table
+
+
 def choose_action(state, q_table, epsilon, action_space):
+
     if random.random() < epsilon:
         # Explore
         action = action_space.sample()
