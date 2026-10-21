@@ -40,6 +40,8 @@ def main():
 
             # Log data
             print(f"Episode {episode}: Epsilon: {epsilon} | Total Reward: {total_reward}")
+            print("Q values:")
+            print(q_table)
             writer.add_scalar("Total Reward", total_reward, episode)
 
             if total_reward > highest_reward:
