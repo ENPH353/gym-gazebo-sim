@@ -3,6 +3,8 @@
 <img width="63" height="80" alt="UBC_Logo" src="https://github.com/user-attachments/assets/468be300-6c70-406c-ad87-a1b241e6c3e3" />
 </p>
 
+# NOTE: If you are an ENPH 353 student *DO NOT* use this repository to complete your lab assignment. YOU NEED TO LEARN ON YOUR OWN! THE STRUGGLE IS ESSENTIAL!
+
 # Gym-Gazebo-Sim
 
 Gym-Gazebo-Sim is a simple wrapper and Gazebo plugin that extends the Gymnasium 
