@@ -200,9 +200,9 @@ class LineFollowerEnv(GazeboEnv):
             reward = 5
         elif action == 2: # Right
             reward = 4
-        
+        reward = 0
         if terminated:
-            reward = -300
+            reward = -10
         
         return reward
 

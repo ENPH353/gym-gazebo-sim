@@ -21,12 +21,13 @@ def main():
 
     try:
         state, _ = env.reset()
-        action = choose_action(state, q_table, epsilon, action_space)
         for episode in range(1000):
             total_reward = 0
+            actions_per_episode = 0
             done = False
 
             while not done:
+                actions_per_episode += 1
                 action = choose_action(state, q_table, epsilon, action_space)
                 
                 next_state, reward, terminated, truncated, _ = env.step(action)
@@ -43,6 +44,7 @@ def main():
             print("Q values:")
             print(q_table)
             writer.add_scalar("Total Reward", total_reward, episode)
+            writer.add_scalar("Actions per episode", actions_per_episode, episode)
 
             if total_reward > highest_reward:
                 highest_reward = total_reward
@@ -90,6 +92,12 @@ def choose_action(state, q_table, epsilon, action_space):
         action = np.random.choice(best_actions)
     
     return action
+
+def saveQ(q_table):
+    return
+
+def loadQ(q_table):
+    return
 
 if __name__ == "__main__":
     main()
