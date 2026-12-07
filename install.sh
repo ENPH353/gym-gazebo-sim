@@ -8,7 +8,7 @@ pip install -e .
 echo "=== 2/2: Building ROS 2 Workspace ==="
 # Building the ROS 2 workspace with colcon
 cd ros2_ws
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 colcon build --symlink-install
 
 echo "=========================================="

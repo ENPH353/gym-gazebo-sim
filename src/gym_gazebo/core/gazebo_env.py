@@ -7,10 +7,10 @@ from gymnasium.utils import seeding
 from ament_index_python.packages import get_package_prefix
 
 # Gazebo Transport Imports
-from gz.msgs10.world_control_pb2 import WorldControl
-from gz.transport13 import Node as GzNode
-from gz.msgs10.int32_pb2 import Int32
-from gz.msgs10.boolean_pb2 import Boolean
+from gz.msgs.world_control_pb2 import WorldControl
+from gz.transport import Node as GzNode
+from gz.msgs.int32_pb2 import Int32
+from gz.msgs.boolean_pb2 import Boolean
 
 class GazeboEnv(gym.Env):
     def __init__(self, launch_pkg, launch_file, world_name):
@@ -43,6 +43,8 @@ class GazeboEnv(gym.Env):
         # Setting up reset node
         self.pub_reset_msg = self.gz_node.advertise(reset_topic, Int32)
         self.reset_msg = Int32(data=114)
+
+        self.timeout_ms = 2000
 
         print("Simulation ready!")
     
@@ -85,7 +87,7 @@ class GazeboEnv(gym.Env):
             sim_pause_req,
             WorldControl,
             Boolean,
-            10 # Maximum timeout
+            self.timeout_ms # Maximum timeout in ms
         )
     
     def _step_physics(self, iterations: int):
@@ -100,7 +102,7 @@ class GazeboEnv(gym.Env):
             sim_step_req,
             WorldControl,
             Boolean,
-            10 # Maximum timeout
+            self.timeout_ms # Maximum timeout in ms
         )
     
     def _reset_agents(self):

@@ -31,7 +31,7 @@
         <param name="use_sim_time" value="true" />
     </node>
 
-    <node pkg="controller_manager" exec="spawner" args="cart_velocity_controller">
+    <node pkg="controller_manager" exec="spawner" args="cart_velocity_controller --param-file $(find-pkg-share cartpole_ros)/urdf/config/cartpole_manager.yaml">
         <param name="use_sim_time" value="true" />
     </node>
 

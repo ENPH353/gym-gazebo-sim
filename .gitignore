@@ -9,3 +9,6 @@ ros2_ws/install/
 
 # Tensorboard runs
 training_scripts/runs/
+
+# VSCode
+.vscode/

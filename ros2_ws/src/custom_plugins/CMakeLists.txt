@@ -11,13 +11,13 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(gz-sim8 REQUIRED)
-find_package(gz-plugin2 REQUIRED COMPONENTS register)
+find_package(gz-sim REQUIRED)
+find_package(gz-plugin REQUIRED COMPONENTS register)
 
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(gz-cmake3 REQUIRED)
+find_package(gz-cmake REQUIRED)
 
 # Building a shared library
 add_library(ResetSimPlugin SHARED 
@@ -32,8 +32,8 @@ target_include_directories(ResetSimPlugin PUBLIC
 
 # Link the required Gazebo libraries
 target_link_libraries(ResetSimPlugin PUBLIC
-  gz-sim8::gz-sim8
-  gz-plugin2::gz-plugin2
+  gz-sim::gz-sim
+  gz-plugin::gz-plugin
   rclcpp::rclcpp
 )
 

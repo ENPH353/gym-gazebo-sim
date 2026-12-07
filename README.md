@@ -8,7 +8,7 @@
 # Gym-Gazebo-Sim
 
 Gym-Gazebo-Sim is a simple wrapper and Gazebo plugin that extends the Gymnasium 
-API for Gazebo Sim Harmonic and ROS2 Jazzy for developers and researchers 
+API for Gazebo Sim Jetty and ROS2 Lyrical for developers and researchers 
 seeking to use Gazebo Sim for reinforcement learning.
 
 Below is a video using the Gym-Gazebo-Sim toolkit training on the cartpole problem using cross entropy learning.
@@ -101,16 +101,16 @@ as normal python scripts using the terminal.
 ## Getting Started
 
 ### Pre-Requisites
-* **OS:** Ubuntu 24.04
-* **ROS2:** Jazzy Jalisco
-* **Gazebo-sim:** Harmonic
-* **Python:** 3.10+
+* **OS:** Ubuntu 26.04
+* **ROS2:** Lyrical Luth
+* **Gazebo-sim:** Jetty
+* **Python:** 3.14+
 ### Installation
-Ensure that the ros-jazzy-joint-state-broadcaster, ros-jazzy-ros2-controllers 
-and ros-jazzy-gz-ros2-control package are installed.
+Ensure that the ros-lyrical-joint-state-broadcaster, ros-lyrical-ros2-controllers 
+and ros-lyrical-gz-ros2-control package are installed.
 
 ```
-sudo apt install ros-jazzy-joint-state-broadcaster ros-jazzy-ros2-controllers ros-jazzy-gz-ros2-control
+sudo apt install ros-lyrical-joint-state-broadcaster ros-lyrical-ros2-controllers ros-lyrical-gz-ros2-control
 ```
 
 This project requires compiling both Python libraries and ROS2 packages. We 
