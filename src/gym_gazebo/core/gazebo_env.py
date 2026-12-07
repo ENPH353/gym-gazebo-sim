@@ -44,7 +44,8 @@ class GazeboEnv(gym.Env):
         self.pub_reset_msg = self.gz_node.advertise(reset_topic, Int32)
         self.reset_msg = Int32(data=114)
 
-        self.timeout_ms = 2000
+        self._timeout_ms = 500
+        self._control_call_count = 0
 
         print("Simulation ready!")
     
@@ -66,7 +67,7 @@ class GazeboEnv(gym.Env):
         # Terminate the Gazebo process
         subprocess.run(["pkill", "-f", "gz sim"])
         subprocess.run(["pkill", "-f", "gz sim server"])
-        subprocess.run(["pkill", "-f", "gzsim gui"])   
+        subprocess.run(["pkill", "-f", "gz sim gui"])   
         subprocess.run(["pkill", "-9", "-f", "ros_gz_bridge"])
         subprocess.run(["pkill", "-9", "-f", "ros2 launch"])
 
@@ -80,6 +81,8 @@ class GazeboEnv(gym.Env):
         sim_pause_req = WorldControl()
         sim_pause_req.pause = pause
 
+        self._control_call_count += 1
+        start_time = time.perf_counter()
 
         # Sending request to Gazebo server
         result, response = self.gz_node.request(
@@ -87,8 +90,24 @@ class GazeboEnv(gym.Env):
             sim_pause_req,
             WorldControl,
             Boolean,
-            self.timeout_ms # Maximum timeout in ms
+            self._timeout_ms # Maximum timeout in ms
         )
+
+        end_time = time.perf_counter()
+        elapsed_time = (end_time - start_time) * 1000.0
+
+        if not result:
+            print(
+                f"[GazeboEnv] _pause_sim(pause={pause}) TIMED OUT / FAILED "
+                f"on call #{self._control_call_count} after {elapsed_time:.1f}ms "
+                f"(service={self.world_control_service})"
+            )
+
+        if response is None or not response.data:
+            print(
+                f"[GazeboEnv] _pause_sim(pause={pause}) REJECTED by Gazebo "
+                f"on call #{self._control_call_count} after {elapsed_time:.1f}ms "
+            )
     
     def _step_physics(self, iterations: int):
         # Creating stepping message request
@@ -102,7 +121,7 @@ class GazeboEnv(gym.Env):
             sim_step_req,
             WorldControl,
             Boolean,
-            self.timeout_ms # Maximum timeout in ms
+            self._timeout_ms # Maximum timeout in ms
         )
     
     def _reset_agents(self):

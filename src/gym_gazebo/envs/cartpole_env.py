@@ -44,10 +44,10 @@ class CartpoleEnv(GazeboEnv):
 
         # Publishing and subscribing to ROS2 topics
         self.pub_cmd_vel_msg = self.ros_node.create_publisher(
-            Float64MultiArray, velocity_topic, 10)
+            Float64MultiArray, velocity_topic, 1)
             
         self.sub_obs = self.ros_node.create_subscription(
-            JointState, observation_topic, self.obs_feed_, 10)
+            JointState, observation_topic, self.obs_feed_, 1)
         
         self.current_vel = 0
         self.latest_obs = None
